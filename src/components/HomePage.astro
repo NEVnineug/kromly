@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import ProjectCard from './ProjectCard.astro';
+import Quiz from './Quiz.astro';
+import Process from './sections/Process.astro';
+import Faq from './sections/Faq.astro';
+import ContactBlock from './sections/ContactBlock.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { CATS, CAT_ORDER, CAT_COVER, catUrl, list, featured, projects, BRANDS, CLIENTS } from '../lib/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const total = list(lang).length;
+const feat = featured(lang);
+const dirs = CAT_ORDER.map((c) => ({
+  c,
+  name: CATS[c][lang],
+  href: catUrl(c, lang),
+  n: list(lang, c).length,
+  cover: projects.find((p) => p.slug === CAT_COVER[c])!.cover,
+  text: d.directions.items[c],
+})).filter((x) => x.n > 0);
+const facts = d.hero.facts.map((f) => ({ ...f, v: f.v.replace('{n}', String(projects.length)) }));
+const title = lang === 'uk'
+  ? 'Меблі на замовлення в Києві — дизайн-проєкт, виробництво, монтаж | Кромлі'
+  : 'Custom furniture in Kyiv — design, production, installation | Kromly';
+const description = lang === 'uk'
+  ? 'Компанія «Кромлі» з 2012 року виготовляє меблі за індивідуальними проєктами для квартир, клінік, офісів і HoReCa. Дизайн-проєкт, власне виробництво, доставка й монтаж, гарантія 2 роки. ☎ +38 098 469 8010'
+  : 'Kromly has been making furniture to individual projects since 2012 — for apartments, clinics, offices and HoReCa. Design, own production, delivery and installation, 2-year warranty.';
+const marquee = [...CLIENTS, ...CLIENTS];
+const bandImg = projects.find((p) => p.slug === 'dizajn-mebliv-dlya-kabinetiv-kaminskyi-clinic')!.cover;
+const whyImg = projects.find((p) => p.slug === 'dyzajn-u-chastnomu-budynku')!.cover;
+---
+<Base lang={lang} title={title} description={description} overlayHeader alt={lang === 'uk' ? ROUTES.home.en : ROUTES.home.uk}>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={u('/video/hero-poster.webp')} imagesrcset={`${u('/video/hero-poster-800.webp')} 800w, ${u('/video/hero-poster.webp')} 1600w`} imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media" aria-hidden="true">
+      <img src={u('/video/hero-poster.webp')} srcset={`${u('/video/hero-poster-800.webp')} 800w, ${u('/video/hero-poster.webp')} 1600w`} sizes="100vw" width="1600" height="854" alt="" fetchpriority="high" />
+      <video data-hero-video data-src={u('/video/hero.mp4')} muted loop playsinline preload="none" poster={u('/video/hero-poster.webp')} style="position:absolute;inset:0" title={d.hero.video}></video>
+    </div>
+    <div class="container hero__inner">
+      <p class="hero__eyebrow" data-hero style="--d:0"><span class="dot"></span>{d.hero.eyebrow}</p>
+      <h1 id="hero-title" data-hero style="--d:1">
+        <span class="line">{d.hero.title[0]}</span>
+        <span class="line">{d.hero.title[1]}</span>
+        <span class="line"><em>{d.hero.title[2]}</em></span>
+      </h1>
+      <p class="hero__lead" data-hero style="--d:2">{d.hero.lead}</p>
+      <div class="hero__actions" data-hero style="--d:3">
+        <a class="btn btn--lg btn--light" href="#quiz">{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></a>
+        <a class="btn btn--lg btn--outline-light" href={u(ROUTES.portfolio[lang])}>{d.cta.projects}</a>
+      </div>
+      <p class="hero__note" data-hero style="--d:4"><Icon name="clock" class="" />{site.hours[lang]} · <a href={`tel:${site.phone}`} data-track="phone" style="color:#fff;font-weight:500">{site.phoneHuman}</a></p>
+      <dl class="hero__facts" data-hero style="--d:5">
+        {facts.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="section--tight" aria-label={d.clients.kicker} style="padding-block:2.25rem;border-bottom:1px solid var(--line)">
+    <div class="container" style="display:flex;align-items:center;gap:2rem">
+      <span class="kicker clients-label">{d.clients.kicker}</span>
+      <div class="marquee" style="flex:1">
+        <ul class="marquee__track" role="list">
+          {marquee.map((c, i) => <li class="marquee__item" aria-hidden={i >= CLIENTS.length ? 'true' : undefined}>{c}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIRECTIONS -->
+  <section class="section" aria-labelledby="dirs-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.1rem" data-reveal>
+          <span class="kicker">{d.directions.kicker}</span>
+          <h2 id="dirs-title">{d.directions.title}</h2>
+        </div>
+        <p class="lead" data-reveal style="--d:1">{lang === 'uk' ? 'Виготовляємо як окремі предмети, так і всі меблі для приміщення — під ваш стиль, розміри та бюджет.' : 'We make both individual items and all the furniture for a space — to your style, dimensions and budget.'}</p>
+      </div>
+      <div class="dirs">
+        {dirs.map((x, i) => (
+          <a class="dir" href={u(x.href)} data-reveal style={`--d:${i}`}>
+            <Img src={x.cover} alt={x.name} sizes="(min-width:1100px) 25vw, (min-width:700px) 50vw, 100vw" />
+            <span class="dir__count">{d.directions.count(x.n)}</span>
+            <h3>{x.name}</h3>
+            <p>{x.text}</p>
+            <span class="dir__go">{d.cta.projects}<Icon name="arrow" class="" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section section--mist" aria-labelledby="feat-title" style="padding-top:var(--section)">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.1rem" data-reveal>
+          <span class="kicker">{d.featured.kicker}</span>
+          <h2 id="feat-title">{d.featured.title}</h2>
+        </div>
+        <div class="stack" style="--stack:1.25rem" data-reveal>
+          <p class="lead">{d.featured.lead}</p>
+          <a class="link-arrow" href={u(ROUTES.portfolio[lang])}>{d.cta.allProjects} ({total})<Icon name="arrow" class="ico" /></a>
+        </div>
+      </div>
+      <div class="fgrid">
+        {feat.map((p, i) => <ProjectCard p={p} d={i % 3} sizes={i === 0 ? '(min-width:1100px) 66vw, 100vw' : '(min-width:1100px) 50vw, (min-width:700px) 50vw, 100vw'} />)}
+      </div>
+      <div class="center mt-xl" data-reveal>
+        <a class="btn btn--lg btn--ghost" href={u(ROUTES.portfolio[lang])}>{d.cta.allProjects} · {total}<Icon name="arrow" class="ico ico--arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="section" aria-labelledby="why-title">
+    <div class="container why">
+      <div class="why__aside" data-reveal>
+        <span class="kicker">{d.why.kicker}</span>
+        <h2 id="why-title" style="margin-top:1.1rem">{d.why.title}</h2>
+        <div class="why__photo"><Img src={whyImg} alt={lang === 'uk' ? 'Гардеробна з підсвіткою — проєкт Кромлі' : 'Walk-in wardrobe with lighting — Kromly project'} sizes="(min-width:1000px) 40vw, 100vw" /></div>
+        <p class="why__team"><Icon name="users" class="" />{d.why.team}</p>
+      </div>
+      <ol class="why__list" role="list">
+        {d.why.items.map((w, i) => (
+          <li data-reveal style={`--d:${i % 2}`}>
+            <h3>{w.t}</h3>
+            <p>{w.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Process lang={lang} />
+
+  <!-- DESIGNERS -->
+  <section class="section section--stone" aria-labelledby="designers-title">
+    <div class="container band">
+      <div class="band__media" data-reveal="scale">
+        <Img src={bandImg} alt="Kaminskyi Clinic" sizes="(min-width:1000px) 50vw, 100vw" />
+        <div class="band__tag"><b>Kaminskyi Clinic</b>{lang === 'uk' ? 'Меблі для кабінетів · мінімалізм' : 'Cabinet furniture · minimalism'}</div>
+      </div>
+      <div data-reveal>
+        <span class="kicker">{d.designers.kicker}</span>
+        <h2 id="designers-title" style="margin-top:1.1rem">{d.designers.title}</h2>
+        <p class="lead" style="margin-top:1.25rem">{d.designers.lead}</p>
+        <ul class="checks" role="list">
+          {d.designers.points.map((p) => <li><Icon name="checkCircle" class="" /><span>{p}</span></li>)}
+        </ul>
+        <div class="band__actions">
+          <a class="btn btn--lg" href={site.messengers.telegram} target="_blank" rel="noopener" data-track="telegram"><Icon name="telegram" class="ico" />{d.designers.send}</a>
+          <a class="link-arrow" href={site.messengers.viber} data-track="viber">{d.designers.sendViber}<Icon name="arrow" class="ico" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATERIALS -->
+  <section class="section" aria-labelledby="mat-title">
+    <div class="container materials">
+      <div class="stack" style="--stack:1.1rem" data-reveal>
+        <span class="kicker">{d.brands.kicker}</span>
+        <h2 id="mat-title">{d.brands.title}</h2>
+      </div>
+      <div data-reveal>
+        <p class="lead">{d.brands.lead}</p>
+        <ul class="brand-grid" role="list">{BRANDS.map((b) => <li>{b}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section section--mist" aria-labelledby="rev-title">
+    <div class="container review">
+      <a class="review__video" href={site.reviewVideo} target="_blank" rel="noopener" data-reveal="scale" aria-label={d.reviews.watch + ' (Instagram)'}>
+        <Img src="local:about-2" alt="" sizes="(min-width:900px) 50vw, 100vw" />
+        <span class="review__play"><span><Icon name="play" class="" /></span></span>
+        <span class="review__cap"><Icon name="instagram" class="" />{d.reviews.watch}</span>
+      </a>
+      <div data-reveal>
+        <span class="kicker">{d.reviews.kicker}</span>
+        <h2 id="rev-title" style="margin-top:1.1rem">{d.reviews.title}</h2>
+        <p class="lead" style="margin-top:1.25rem">{d.reviews.lead}</p>
+        <p style="margin-top:2rem;font-weight:500">{d.reviews.follow}</p>
+        <div class="socials" style="margin-top:1rem">
+          <a class="social" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" class="" />Instagram</a>
+          <a class="social" href={site.social.tiktok} target="_blank" rel="noopener"><Icon name="tiktok" class="" />TikTok</a>
+          <a class="social" href={site.social.facebook} target="_blank" rel="noopener"><Icon name="facebook" class="" />Facebook</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Quiz lang={lang} />
+  <Faq lang={lang} />
+  <ContactBlock lang={lang} />
+</Base>

@@ -1,0 +1,8 @@
+---
+import { u } from '../lib/url';
+interface Props { to: string }
+const to = u(Astro.props.to);
+---
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8" /><title>Redirect</title><meta name="robots" content="noindex" /><link rel="canonical" href={new URL(to, Astro.site).href} /><meta http-equiv="refresh" content={`0; url=${to}`} /></head>
+<body><a href={to}>{to}</a></body></html>

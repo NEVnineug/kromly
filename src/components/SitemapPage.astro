@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { CATS, CAT_ORDER, catUrl, list } from '../lib/projects';
+import { posts } from '../data/posts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const pages = [
+  { l: d.nav.home, h: ROUTES.home[lang] }, { l: d.nav.about, h: ROUTES.about[lang] }, { l: d.nav.portfolio, h: ROUTES.portfolio[lang] },
+  { l: d.nav.blog, h: ROUTES.blog[lang] }, { l: d.nav.contacts, h: ROUTES.contacts[lang] }, { l: d.footer.policy, h: ROUTES.policy[lang] },
+];
+---
+<Base lang={lang} title={`${d.footer.sitemap} | ${lang === 'uk' ? 'Кромлі' : 'Kromly'}`} description={lang === 'uk' ? 'Карта сайту kromly.com.ua: усі сторінки, категорії та проєкти.' : 'Kromly site map: all pages, categories and projects.'} alt={ROUTES.sitemap[lang === 'uk' ? 'en' : 'uk']}>
+  <section class="page-hero">
+    <div class="container">
+      <Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.footer.sitemap }]} />
+      <h1>{d.footer.sitemap}</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container smap">
+      <div>
+        <h2 class="h3">{lang === 'uk' ? 'Сторінки' : 'Pages'}</h2>
+        <ul role="list">{pages.map((p) => <li><a href={u(p.h)}>{p.l}</a></li>)}</ul>
+        <h2 class="h3" style="margin-top:2.5rem">{d.nav.blog}</h2>
+        <ul role="list">{posts[lang].map((p) => <li><a href={u(p.url)}>{p.title}</a></li>)}</ul>
+      </div>
+      {CAT_ORDER.filter((c) => list(lang, c).length).map((c) => (
+        <div>
+          <h2 class="h3"><a href={u(catUrl(c, lang))}>{CATS[c][lang]}</a></h2>
+          <ul role="list">{list(lang, c).map((p) => <li><a href={u(p.url)}>{p.title}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .smap { display: grid; gap: 2.5rem; }
+  @media (min-width: 800px) { .smap { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .smap { grid-template-columns: repeat(3, 1fr); } }
+  .smap ul { margin-top: 1rem; display: grid; gap: .55rem; }
+  .smap a:hover { color: var(--brand); }
+  .smap li a { color: var(--muted); }
+</style>

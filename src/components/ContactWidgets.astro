@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { site, type Lang } from '../data/site';
+import { t } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<aside class="fab" data-fab aria-label={lang === 'uk' ? 'Зв’язатися з нами' : 'Contact us'}>
+  <div class="fab__list" id="fab-list">
+    <a href={`tel:${site.phone}`} data-track="phone"><Icon name="phone" class="" />{site.phoneHuman}</a>
+    <a href={site.messengers.telegram} target="_blank" rel="noopener" data-track="telegram"><Icon name="telegram" class="" />Telegram</a>
+    <a href={site.messengers.viber} data-track="viber"><Icon name="viber" class="" />Viber</a>
+    <a href={site.messengers.whatsapp} target="_blank" rel="noopener" data-track="whatsapp"><Icon name="whatsapp" class="" />WhatsApp</a>
+  </div>
+  <button class="fab__toggle" type="button" aria-expanded="false" aria-controls="fab-list" aria-label={lang === 'uk' ? 'Зв’язатися з нами' : 'Contact us'} data-fab-toggle>
+    <Icon name="chat" class="c" /><Icon name="close" class="x" />
+  </button>
+</aside>
+<aside class="mbar" data-mbar aria-label={lang === 'uk' ? 'Швидкий зв’язок' : 'Quick contact'}>
+  <a class="ic" href={`tel:${site.phone}`} aria-label={d.cta.call} data-track="phone"><Icon name="phone" class="" /></a>
+  <a class="ic" href={site.messengers.telegram} target="_blank" rel="noopener" aria-label="Telegram" data-track="telegram"><Icon name="telegram" class="" /></a>
+  <button class="btn" type="button" data-open-lead="mobile-bar">{d.cta.calc}</button>
+</aside>

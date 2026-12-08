@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import ukHtml from '../data/legal-uk.html?raw';
+import enHtml from '../data/legal-en.html?raw';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const html = (lang === 'uk' ? ukHtml : enHtml).replace(/<h2>\s*<\/h2>/g, '').replace(/<\/?strong>/g, '');
+---
+<Base lang={lang} title={`${d.footer.policy} | ${lang === 'uk' ? 'Кромлі' : 'Kromly'}`} description={lang === 'uk' ? 'Політика конфіденційності сайту kromly.com.ua: порядок обробки та захисту персональних даних користувачів.' : 'Privacy policy of kromly.com.ua: how personal data of users is processed and protected.'} alt={ROUTES.policy[lang === 'uk' ? 'en' : 'uk']}>
+  <section class="page-hero">
+    <div class="container">
+      <Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.footer.policy }]} />
+      <h1>{d.footer.policy}</h1>
+    </div>
+  </section>
+  <section class="section"><div class="container"><div class="prose" set:html={html} /></div></section>
+</Base>

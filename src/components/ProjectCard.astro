@@ -1,0 +1,21 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+import type { View } from '../lib/projects';
+interface Props { p: View; sizes?: string; badge?: boolean; d?: number; sub?: boolean; h?: 'h2' | 'h3' }
+const { p, sizes = '(min-width:1100px) 33vw, (min-width:640px) 50vw, 100vw', badge = true, d = 0, sub = true, h: H = 'h3' } = Astro.props;
+---
+<a class="pcard" href={u(p.url)} data-cat={p.category} data-reveal style={`--d:${d}`}>
+  <div class="pcard__media">
+    <Img src={p.cover} alt="" sizes={sizes} />
+    {badge && <span class="pcard__badge">{p.catName}</span>}
+  </div>
+  <div class="pcard__body">
+    <div>
+      <H class="pcard__title">{p.title}</H>
+      {sub && p.excerpt && <p class="pcard__sub">{p.excerpt}</p>}
+    </div>
+    <span class="pcard__arrow" aria-hidden="true"><Icon name="arrowUpRight" class="" /></span>
+  </div>
+</a>

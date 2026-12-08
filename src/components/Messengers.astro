@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+interface Props { class?: string; withPhone?: boolean; phoneLabel?: string }
+const { class: cls = 'msgr', withPhone = false, phoneLabel = '' } = Astro.props;
+---
+<div class={cls}>
+  {withPhone && <a href={`tel:${site.phone}`} data-track="phone"><Icon name="phone" />{phoneLabel || site.phoneHuman}</a>}
+  <a href={site.messengers.telegram} target="_blank" rel="noopener" data-track="telegram"><Icon name="telegram" />Telegram</a>
+  <a href={site.messengers.viber} data-track="viber"><Icon name="viber" />Viber</a>
+  <a href={site.messengers.whatsapp} target="_blank" rel="noopener" data-track="whatsapp"><Icon name="whatsapp" />WhatsApp</a>
+</div>

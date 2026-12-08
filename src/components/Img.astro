@@ -1,0 +1,19 @@
+---
+import { imgAttrs } from '../lib/images';
+interface Props { src: string; alt: string; sizes?: string; class?: string; eager?: boolean; priority?: boolean }
+const { src, alt, sizes = '100vw', class: cls, eager = false, priority = false } = Astro.props;
+const a = imgAttrs(src, sizes);
+---
+<img
+  src={a.src}
+  srcset={a.srcset}
+  sizes={a.sizes}
+  width={a.width}
+  height={a.height}
+  alt={alt}
+  class={cls}
+  style={a.style}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'auto' : 'async'}
+  fetchpriority={priority ? 'high' : undefined}
+/>

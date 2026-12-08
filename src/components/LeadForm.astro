@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import Messengers from './Messengers.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+interface Props { lang: Lang; source: string; message?: boolean; id: string; submitLabel?: string }
+const { lang, source, message = false, id, submitLabel } = Astro.props;
+const d = t(lang);
+---
+<div class="lead" data-lead-wrap>
+  <form class="lead-form" data-lead-form data-source={source} novalidate>
+    <div class="fields">
+      <div class="field">
+        <label for={`${id}-name`}>{d.form.name}</label>
+        <input id={`${id}-name`} name="name" type="text" autocomplete="name" required maxlength="80" placeholder={lang === 'uk' ? 'Як до вас звертатися?' : 'How should we address you?'} />
+        <span class="field__err">{d.form.errName}</span>
+      </div>
+      <div class="field">
+        <label for={`${id}-phone`}>{d.form.phone}</label>
+        <input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="26" placeholder="+380 __ ___ __ __" data-phone />
+        <span class="field__err">{d.form.errPhone}</span>
+      </div>
+      {message && (
+        <div class="field">
+          <label for={`${id}-msg`}>{d.form.message}</label>
+          <textarea id={`${id}-msg`} name="message" rows="3" maxlength="1000"></textarea>
+        </div>
+      )}
+    </div>
+    <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    <div class="form-actions">
+      <button class="btn btn--lg btn--block" type="submit" data-label={submitLabel ?? d.form.submit} data-sending={d.form.sending}>{submitLabel ?? d.form.submit}<Icon name="arrow" class="ico ico--arrow" /></button>
+    </div>
+    <p class="consent">{d.form.consent} <a href={u(ROUTES.policy[lang])}>{d.form.policy}</a>.</p>
+  </form>
+  <div class="form-result" data-ok hidden role="status" tabindex="-1">
+    <div class="form-result__ico"><Icon name="check" class="" /></div>
+    <h3>{d.form.okTitle}</h3>
+    <p>{d.form.okText}</p>
+    <button class="link-btn" type="button" data-again>{d.form.again}</button>
+  </div>
+  <div class="form-result is-fail" data-fail hidden role="alert" tabindex="-1">
+    <div class="form-result__ico"><Icon name="alert" class="" /></div>
+    <h3>{d.form.failTitle}</h3>
+    <p>{d.form.failText}</p>
+    <Messengers withPhone />
+    <button class="link-btn" type="button" data-again>{lang === 'uk' ? 'Спробувати ще раз' : 'Try again'}</button>
+  </div>
+</div>

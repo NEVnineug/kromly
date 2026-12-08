@@ -1,0 +1,9 @@
+---
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { list, type View } from '../../../lib/projects';
+export function getStaticPaths() {
+  return list('en').map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: View };
+---
+<ProjectPage lang="en" p={p} />

@@ -1,0 +1,87 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u, strip } from '../lib/url';
+import { CATS, CAT_ORDER, catUrl, list } from '../lib/projects';
+
+interface Props { lang: Lang; current?: string; alt?: string; overlay?: boolean }
+const { lang, current = '', alt, overlay = false } = Astro.props;
+const d = t(lang);
+const altUrl = alt ?? (lang === 'uk' ? ROUTES.home.en : ROUTES.home.uk);
+const here = /\/404(\.html|\/)?$/.test(Astro.url.pathname) ? ROUTES.home[lang] : strip(Astro.url.pathname);
+const ukUrl = lang === 'uk' ? here : altUrl;
+const enUrl = lang === 'en' ? here : altUrl;
+const nav = [
+  { key: 'about', href: ROUTES.about[lang], label: d.nav.about },
+  { key: 'process', href: (lang === 'uk' ? '/' : '/en/') + '#process', label: d.nav.process },
+  { key: 'blog', href: ROUTES.blog[lang], label: d.nav.blog },
+  { key: 'contacts', href: ROUTES.contacts[lang], label: d.nav.contacts },
+];
+const cats = CAT_ORDER.map((c) => ({ c, label: CATS[c][lang], href: catUrl(c, lang), n: list(lang, c).length })).filter((x) => x.n > 0);
+const total = list(lang).length;
+---
+<header class:list={['site-header', overlay && 'is-over']} data-header>
+  <div class="container">
+    <a class="logo" href={u(ROUTES.home[lang])} aria-label={lang === 'uk' ? 'Кромлі — на головну' : 'Kromly — home'}>
+      <Logo />
+    </a>
+    <nav class="nav" aria-label={lang === 'uk' ? 'Основна навігація' : 'Main navigation'}>
+      <ul role="list">
+        <li class="nav__item" data-dropdown>
+          <button class="nav__trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-current={current === 'portfolio' ? 'page' : undefined}>
+            {d.nav.portfolio}<Icon name="chevron" class="" />
+          </button>
+          <div class="nav__drop">
+            <a href={u(ROUTES.portfolio[lang])}>{d.nav.all} <small>{total}</small></a>
+            {cats.map((x) => <a href={u(x.href)}>{x.label} <small>{x.n}</small></a>)}
+          </div>
+        </li>
+        {nav.map((n) => (
+          <li><a href={u(n.href)} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}<span>{site.hours[lang]}</span></a>
+      <div class="lang" aria-label="Language">
+        <a href={u(ukUrl)} hreflang="uk" lang="uk" aria-current={lang === 'uk' ? 'true' : undefined}>UA</a>
+        <a href={u(enUrl)} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      </div>
+      <a class="header-call" href={`tel:${site.phone}`} aria-label={d.cta.call} data-track="phone"><Icon name="phone" /></a>
+      <button class="btn btn--sm header-cta" type="button" data-open-lead="header">{d.cta.calc}</button>
+      <button class="burger" type="button" aria-label={d.nav.menu} aria-expanded="false" aria-controls="mnav" data-burger><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label={d.nav.menu} data-mnav hidden>
+  <div class="mnav__top">
+    <a class="logo" href={u(ROUTES.home[lang])} aria-label="Kromly"><Logo /></a>
+    <button class="mnav__close" type="button" aria-label={d.nav.close} data-mnav-close><Icon name="close" class="" /></button>
+  </div>
+  <nav aria-label={d.nav.menu}>
+    <ul role="list">
+      <li>
+        <a href={u(ROUTES.portfolio[lang])}>{d.nav.portfolio}<Icon name="arrow" class="" /></a>
+        <div class="mnav__sub">{cats.map((x) => <a href={u(x.href)}>{x.label}</a>)}</div>
+      </li>
+      {nav.map((n) => <li><a href={u(n.href)}>{n.label}<Icon name="arrow" class="" /></a></li>)}
+    </ul>
+  </nav>
+  <div class="mnav__foot">
+    <a class="mnav__phone" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}</a>
+    <span class="muted">{site.hours[lang]}</span>
+    <button class="btn btn--lg btn--light btn--block" type="button" data-open-lead="mobile-menu">{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></button>
+    <div class="msgr dark" style="background:none">
+      <a href={site.messengers.telegram} target="_blank" rel="noopener" data-track="telegram"><Icon name="telegram" />Telegram</a>
+      <a href={site.messengers.viber} data-track="viber"><Icon name="viber" />Viber</a>
+      <a href={site.messengers.whatsapp} target="_blank" rel="noopener" data-track="whatsapp"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+    <div class="lang" aria-label="Language">
+      <a href={u(ukUrl)} hreflang="uk" aria-current={lang === 'uk' ? 'true' : undefined}>UA</a>
+      <a href={u(enUrl)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    </div>
+  </div>
+</div>

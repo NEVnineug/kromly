@@ -1,0 +1,72 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { CATS, CAT_ORDER, catUrl, list } from '../lib/projects';
+interface Props { lang: Lang; cta?: boolean }
+const { lang, cta = true } = Astro.props;
+const d = t(lang);
+const year = new Date().getFullYear();
+const cats = CAT_ORDER.filter((c) => list(lang, c).length > 0);
+---
+<footer class="site-footer on-dark">
+  <div class="container">
+    {cta && (
+      <div class="footer-cta">
+        <h2>{lang === 'uk' ? 'Створимо меблі саме для вашого простору' : 'Let’s create furniture for your space'}</h2>
+        <div class="actions">
+          <button class="btn btn--lg btn--light" type="button" data-open-lead="footer">{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></button>
+          <a class="btn btn--lg btn--outline-light" href={`tel:${site.phone}`} data-track="phone"><Icon name="phone" class="ico" />{site.phoneHuman}</a>
+        </div>
+      </div>
+    )}
+    <div class="footer-grid">
+      <div class="brandcol">
+        <a class="footer-logo" href={u(ROUTES.home[lang])} aria-label="Kromly"><Logo /></a>
+        <p>{d.footer.about}</p>
+        <div class="icons">
+          <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" class="" /></a>
+          <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" class="" /></a>
+          <a href={site.social.tiktok} target="_blank" rel="noopener" aria-label="TikTok"><Icon name="tiktok" class="" /></a>
+          <a href={site.messengers.telegram} target="_blank" rel="noopener" aria-label="Telegram" data-track="telegram"><Icon name="telegram" class="" /></a>
+          <a href={site.messengers.viber} aria-label="Viber" data-track="viber"><Icon name="viber" class="" /></a>
+          <a href={site.messengers.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" data-track="whatsapp"><Icon name="whatsapp" class="" /></a>
+        </div>
+      </div>
+      <div>
+        <h3>{d.footer.directions}</h3>
+        <ul role="list">
+          <li><a href={u(ROUTES.portfolio[lang])}>{d.nav.all}</a></li>
+          {cats.map((c) => <li><a href={u(catUrl(c, lang))}>{CATS[c][lang]}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>{d.footer.company}</h3>
+        <ul role="list">
+          <li><a href={u(ROUTES.about[lang])}>{d.nav.about}</a></li>
+          <li><a href={u((lang === 'uk' ? '/' : '/en/') + '#process')}>{d.nav.process}</a></li>
+          <li><a href={u(ROUTES.blog[lang])}>{d.nav.blog}</a></li>
+          <li><a href={u(ROUTES.contacts[lang])}>{d.nav.contacts}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{d.nav.contacts}</h3>
+        <ul role="list">
+          <li><a class="phone" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}</a></li>
+          <li><a href={`mailto:${site.email}`} data-track="email">{site.email}</a></li>
+          <li>{site.hours[lang]}</li>
+          <li><a href={site.mapLink} target="_blank" rel="noopener">{site.address[lang]}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {site.founded}–{year} {lang === 'uk' ? 'Кромлі' : 'Kromly'} · kromly.com.ua. {d.footer.rights}</span>
+      <nav aria-label={d.footer.company}>
+        <a href={u(ROUTES.policy[lang])}>{d.footer.policy}</a>
+        <a href={u(ROUTES.sitemap[lang])}>{d.footer.sitemap}</a>
+      </nav>
+    </div>
+  </div>
+</footer>

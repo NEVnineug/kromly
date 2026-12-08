@@ -1,0 +1,44 @@
+---
+import Icon from '../Icon.astro';
+import Messengers from '../Messengers.astro';
+import LeadForm from '../LeadForm.astro';
+import { site, type Lang } from '../../data/site';
+import { t } from '../../i18n';
+interface Props { lang: Lang; heading?: 'h1' | 'h2'; withForm?: boolean; id?: string }
+const { lang, heading = 'h2', withForm = false, id = 'contacts' } = Astro.props;
+const d = t(lang);
+const H = heading;
+---
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container contacts">
+    <div data-reveal>
+      <span class="kicker">{d.contacts.kicker}</span>
+      <H id={`${id}-title`} class={heading === 'h1' ? 'h1' : ''} style="margin-top:1.1rem">{heading === 'h1' ? d.nav.contacts : d.contacts.title}</H>
+      <p class="lead" style="margin-top:1.25rem">{d.contacts.lead}</p>
+      <dl class="cinfo">
+        <div><dt>{d.contacts.phone}</dt><dd><a class="big" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}</a></dd></div>
+        <div><dt>{d.contacts.messengers}</dt><dd><Messengers /></dd></div>
+        <div><dt>{d.contacts.email}</dt><dd><a href={`mailto:${site.email}`} data-track="email">{site.email}</a></dd></div>
+        <div><dt>{d.contacts.hours}</dt><dd>{site.hours[lang]}</dd></div>
+        <div><dt>{d.contacts.address}</dt><dd>{site.address[lang]}<a class="sub link-arrow" href={site.mapLink} target="_blank" rel="noopener" style="width:max-content">{d.contacts.route}<Icon name="arrowUpRight" class="ico" /></a></dd></div>
+      </dl>
+    </div>
+    <div class="stack" style="--stack:1.25rem" data-reveal>
+      {withForm && (
+        <div class="contact-card">
+          <h2 class="h3">{d.modal.title}</h2>
+          <p class="muted" style="margin-top:.6rem">{d.modal.lead}</p>
+          <LeadForm lang={lang} source={`contacts-${id}`} id={`cf-${id}`} message />
+        </div>
+      )}
+      <div class="map" data-map={site.mapEmbed} data-title={site.address[lang]}>
+        <div class="map__ph"></div>
+        <div class="map__pin">
+          <span class="pin"><Icon name="pin" class="" /></span>
+          <p>{site.address[lang]}</p>
+          <button class="btn btn--sm btn--ghost" type="button">{d.contacts.mapLoad}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

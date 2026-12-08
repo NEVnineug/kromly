@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import Crumbs from './Crumbs.astro';
+import ProjectCard from './ProjectCard.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { posts } from '../data/posts';
+import { featured } from '../lib/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const uk = lang === 'uk';
+const list = posts[lang];
+const works = featured(lang).slice(3, 6);
+---
+<Base lang={lang} title={uk ? 'Блог про меблі та дизайн інтер’єру | Кромлі' : 'Blog about furniture and interior design | Kromly'} description={uk ? 'Корисні статті від компанії «Кромлі»: тенденції в дизайні меблів, матеріали та технології виробництва.' : 'Useful articles from Kromly: furniture design trends, materials and production technologies.'} current="blog" alt={ROUTES.blog[uk ? 'en' : 'uk']}>
+  <section class="page-hero">
+    <div class="container">
+      <Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.nav.blog }]} />
+      <span class="kicker">{d.nav.blog}</span>
+      <h1 style="margin-top:1.1rem">{uk ? 'Про меблі, матеріали та дизайн' : 'About furniture, materials and design'}</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="posts">
+        {list.map((p) => (
+          <a class="post-card" href={u(p.url)} data-reveal>
+            <div class="post-card__media"><Img src={p.image} alt={p.title} sizes="(min-width:900px) 40vw, 100vw" /></div>
+            <div class="post-card__body">
+              <p class="muted"><time datetime={p.date}>{p.dateHuman}</time> · {p.read}</p>
+              <h2 class="h3">{p.title}</h2>
+              <p class="lead">{p.excerpt}</p>
+              <span class="link-arrow">{uk ? 'Читати статтю' : 'Read article'}<Icon name="arrow" class="ico" /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section section--mist">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <h2 data-reveal>{uk ? 'Замість тисячі слів — наші проєкти' : 'Instead of a thousand words — our projects'}</h2>
+        <a class="link-arrow" style="justify-self:start" href={u(ROUTES.portfolio[lang])}>{d.cta.allProjects}<Icon name="arrow" class="ico" /></a>
+      </div>
+      <div class="pgrid">{works.map((p, i) => <ProjectCard p={p} d={i} />)}</div>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .post-card { display: grid; gap: 2rem; align-items: center; padding: 1.25rem; border-radius: var(--r-lg); border: 1px solid var(--line); transition: box-shadow .4s var(--ease), border-color .3s; }
+  @media (min-width: 900px) { .post-card { grid-template-columns: 0.8fr 1.2fr; gap: 3.5rem; padding: 1.5rem; } }
+  .post-card:hover { box-shadow: var(--shadow); border-color: transparent; }
+  .post-card__media { border-radius: var(--r); overflow: hidden; aspect-ratio: 3 / 2; background: var(--stone); }
+  .post-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .post-card:hover .post-card__media img { transform: scale(1.04); }
+  .post-card__body { display: grid; gap: 1rem; justify-items: start; }
+  .post-card:hover h2 { color: var(--brand); }
+</style>

@@ -1,0 +1,30 @@
+---
+import Icon from '../Icon.astro';
+import { type Lang } from '../../data/site';
+import { t } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<section class="section dark on-dark" id="process" aria-labelledby="process-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack" data-reveal>
+        <span class="kicker">{d.process.kicker}</span>
+        <h2 id="process-title">{d.process.title}</h2>
+      </div>
+    </div>
+    <ol class="steps" role="list">
+      {d.process.steps.map((s, i) => (
+        <li class="step" data-reveal style={`--d:${i}`}>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="process-cta" data-reveal>
+      <p>{lang === 'uk' ? 'Почнімо з першого кроку — розкажіть про ваше приміщення.' : 'Let’s take the first step — tell us about your space.'}</p>
+      <a class="btn btn--lg btn--light" href="#quiz" data-quiz-link>{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></a>
+    </div>
+  </div>
+</section>

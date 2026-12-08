@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import Crumbs from './Crumbs.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { posts } from '../data/posts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const uk = lang === 'uk';
+const p = posts[lang][0];
+const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, inLanguage: lang, author: { '@id': 'https://kromly.com.ua/#org' }, publisher: { '@id': 'https://kromly.com.ua/#org' } };
+---
+<Base lang={lang} title={`${p.title} | ${uk ? 'Блог Кромлі' : 'Kromly blog'}`} description={p.excerpt} current="blog" alt={ROUTES.post[uk ? 'en' : 'uk']} image={p.image} jsonld={[ld]}>
+  <article>
+    <header class="page-hero">
+      <div class="container">
+        <Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.nav.blog, href: ROUTES.blog[lang] }, { label: p.title }]} />
+        <p class="muted"><time datetime={p.date}>{p.dateHuman}</time> · {p.read}</p>
+        <h1 style="margin-top:1rem;max-width:24ch;font-size:clamp(2rem,1.3rem + 2.6vw,3.5rem)">{p.title}</h1>
+      </div>
+    </header>
+    <div class="section" style="padding-top:clamp(2.5rem,2rem + 2vw,4rem)">
+      <div class="container p-body">
+        <div class="prose article">
+          {p.body.map((b, i) => b.startsWith('## ') ? <h2>{b.slice(3)}</h2> : <p class={i === 0 ? 'lead-p' : ''}>{b}</p>)}
+          <figure class="article__fig"><Img src={p.image} alt={uk ? 'Тенденції в дизайні меблів' : 'Furniture design trends'} sizes="350px" /></figure>
+        </div>
+        <aside class="p-aside">
+          <div class="p-ctabox">
+            <h2>{uk ? 'Плануєте нові меблі?' : 'Planning new furniture?'}</h2>
+            <p>{uk ? 'Втілимо сучасні рішення у вашому інтер’єрі — від дизайн-проєкту до монтажу.' : 'We will bring modern solutions to your interior — from design to installation.'}</p>
+            <button class="btn btn--lg btn--light btn--block" type="button" data-open-lead="blog">{d.cta.calc}</button>
+            <a class="p-phone" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>
+<style is:global>
+  .article .lead-p { font-size: var(--fs-lg); color: var(--ink); line-height: 1.55; }
+  .article p { color: #33383d; line-height: 1.75; }
+  .article__fig { margin-top: 2rem; max-width: 350px; border-radius: var(--r); overflow: hidden; }
+</style>

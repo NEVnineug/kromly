@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { u } from '../lib/url';
+import { featured } from '../lib/projects';
+const works = featured('uk').slice(0, 3);
+---
+<Base lang="uk" title="Сторінку не знайдено (404) | Кромлі" description="Сторінку не знайдено." noindex>
+  <section class="section" style="text-align:center">
+    <div class="container">
+      <Mark class="nf-mark" />
+      <p class="kicker" style="justify-content:center">Помилка 404</p>
+      <h1 style="margin:1rem auto 0;max-width:16ch">Сторінку не знайдено</h1>
+      <p class="lead" style="margin:1.25rem auto 0">Схоже, ця сторінка переїхала або більше не існує. Почніть з головної або перегляньте наші проєкти.</p>
+      <div style="margin-top:2rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn--lg" href={u('/')}>На головну<Icon name="arrow" class="ico ico--arrow" /></a>
+        <a class="btn btn--lg btn--ghost" href={u('/portfolio/')}>Портфоліо</a>
+      </div>
+    </div>
+  </section>
+  <section class="section section--mist"><div class="container"><div class="pgrid">{works.map((p, i) => <ProjectCard p={p} d={i} h="h2" />)}</div></div></section>
+</Base>
+<style is:global>.nf-mark { width: 96px; height: 96px; margin: 0 auto 1.5rem; color: var(--ink); }</style>

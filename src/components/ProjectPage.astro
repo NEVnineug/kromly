@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import ProjectCard from './ProjectCard.astro';
+import Crumbs from './Crumbs.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { imgInfo, imgUrl } from '../lib/images';
+import { CATS, catUrl, list, view, projects, type View, type Block } from '../lib/projects';
+
+interface Props { lang: Lang; p: View }
+const { lang, p } = Astro.props;
+const d = t(lang);
+const raw = projects.find((x) => x.slug === p.key)!;
+const other = lang === 'uk' ? view(raw, 'en') : view(raw, 'uk');
+const alt = other?.url;
+
+// Split blocks: description vs. specification (everything after a "СПЕЦИФІКАЦІЯ"/"SPECIFICATION" heading or first spec-like list)
+const blocks = p.blocks;
+let specStart = blocks.findIndex((b) => b.type === 'h' && /СПЕЦИФІКАЦ|SPECIFICATION/i.test(b.text || ''));
+if (specStart < 0) specStart = blocks.findIndex((b, i) => b.type === 'lead' && /:$/.test(b.text || '') && blocks[i + 1]?.items?.some((it) => / – | - /.test(it) && /(ДСП|ДВП|МДФ|Blum|Egger|chipboard|MDF)/i.test(it)));
+const desc: Block[] = specStart >= 0 ? blocks.slice(0, specStart) : blocks;
+const spec: Block[] = specStart >= 0 ? blocks.slice(specStart).filter((b) => !(b.type === 'h' && /СПЕЦИФІКАЦ|SPECIFICATION/i.test(b.text || ''))) : [];
+const specCount = spec.reduce((n, b) => n + (b.items?.length || 0), 0);
+
+const all = list(lang);
+const idx = all.findIndex((x) => x.key === p.key);
+const next = all[(idx + 1) % all.length];
+const related = list(lang, p.category).filter((x) => x.key !== p.key).slice(0, 3);
+const gallery = p.images.filter((i) => i !== p.cover);
+const leadText = p.excerpt || desc.find((b) => b.type === 'p')?.text || d.project.defaultLead(p.catName);
+const shortLead = leadText.length > 220 ? leadText.slice(0, leadText.lastIndexOf(' ', 210)) + '…' : leadText;
+
+const title = lang === 'uk'
+  ? `${p.title} — меблі на замовлення | Кромлі`
+  : `${p.title} — custom furniture | Kromly`;
+const description = lang === 'uk'
+  ? `${p.title}: ${(p.excerpt || `меблі на замовлення за індивідуальним проєктом (${p.catName.toLowerCase()})`).replace(/\.$/, '')}. Фото проєкту${specCount ? ', специфікація матеріалів' : ''}. Кромлі — меблі під замовлення в Києві з 2012 року.`
+  : `${p.title}: custom furniture made to an individual project (${p.catName}). Project photos${specCount ? ', materials specification' : ''}. Kromly — custom furniture in Kyiv since 2012.`;
+const crumbs = [
+  { label: d.nav.home, href: ROUTES.home[lang] },
+  { label: d.nav.portfolio, href: ROUTES.portfolio[lang] },
+  { label: p.catName, href: catUrl(p.category, lang) },
+  { label: p.title },
+];
+const fmtSpec = (s: string) => {
+  const m = s.match(/^([^–\-:]{2,60}?)\s+[–-]\s+(.*)$/);
+  return m ? `<b>${m[1]}</b> — ${m[2]}` : s;
+};
+const ld = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title,
+  image: p.images.slice(0, 6).map((i) => new URL(imgUrl(i, 1280), Astro.site).href),
+  creator: { '@id': 'https://kromly.com.ua/#org' }, inLanguage: lang,
+};
+---
+<Base lang={lang} title={title} description={description} current="portfolio" alt={alt} image={p.cover} jsonld={[ld]}>
+  <section class="p-hero">
+    <div class="container">
+      <div class="page-hero--dark" style="background:none"><Crumbs items={crumbs} /></div>
+      <div class="p-hero__head">
+        <div>
+          <a class="kicker" href={u(catUrl(p.category, lang))}>{p.catName}</a>
+          <h1 style="margin-top:1rem">{p.title}</h1>
+          <p class="lead">{shortLead}</p>
+        </div>
+        <div class="p-hero__cta">
+          <button class="btn btn--lg btn--light" type="button" data-open-lead={`project:${p.key}`} data-lead-title={d.cta.similar}>{d.cta.similar}<Icon name="arrow" class="ico ico--arrow" /></button>
+          {gallery.length > 0 && <a class="btn btn--lg btn--outline-light" href="#gallery"><Icon name="image" class="ico" />{d.project.photos(p.images.length)}</a>}
+        </div>
+      </div>
+      <figure class="p-cover">
+        <Img src={p.cover} alt={p.title} sizes="(min-width:1400px) 1320px, 100vw" eager priority />
+        <button type="button" data-open-gallery="#gallery" aria-label={d.project.gallery}></button>
+        <span class="count"><Icon name="image" class="" />{d.project.photos(p.images.length)}</span>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:clamp(3rem,2rem + 3vw,5rem)">
+    <div class="container p-body">
+      <div>
+        {p.meta.length > 0 && (
+          <dl class="p-facts" style="margin-bottom:2.5rem">
+            <div><dt>{d.project.category}</dt><dd><a href={u(catUrl(p.category, lang))}>{p.catName}</a></dd></div>
+            {p.meta.map((m) => <div><dt>{m.label}</dt><dd>{m.href ? <a href={m.href} target="_blank" rel="noopener nofollow">{m.value}</a> : m.value}</dd></div>)}
+          </dl>
+        )}
+        {desc.length > 0 ? (
+          <div class="p-text">
+            {desc.map((b) =>
+              b.type === 'list' ? <ul>{b.items!.map((it) => <li>{it}</li>)}</ul>
+              : b.type === 'h' ? <h2 class="h3">{b.text}</h2>
+              : b.type === 'lead' ? <p class="lead-b">{b.text}</p>
+              : <p>{b.text}</p>,
+            )}
+          </div>
+        ) : (
+          <div class="p-text"><p class="lead-b">{d.project.defaultLead(p.catName)}</p></div>
+        )}
+        {spec.length > 0 && (
+          <details class="spec">
+            <summary>{d.project.spec} <span class="muted" style="font-weight:400;font-size:var(--fs-sm);margin-left:auto;margin-right:.75rem">{specCount}</span><Icon name="chevron" class="" /></summary>
+            <div class="spec__body">
+              {spec.map((b) => b.type === 'list'
+                ? <ul>{b.items!.map((it) => <li set:html={fmtSpec(it)} />)}</ul>
+                : <h3>{b.text}</h3>)}
+            </div>
+          </details>
+        )}
+      </div>
+      <aside class="p-aside">
+        <div class="p-ctabox">
+          <h2>{d.project.ctaTitle}</h2>
+          <p>{d.project.ctaText}</p>
+          <ul role="list">{d.project.perks.map((x) => <li><Icon name="check" class="" />{x}</li>)}</ul>
+          <button class="btn btn--lg btn--light btn--block" type="button" data-open-lead={`project-aside:${p.key}`} data-lead-title={d.cta.similar}>{d.cta.calc}</button>
+          <a class="p-phone" href={`tel:${site.phone}`} data-track="phone">{site.phoneHuman}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {gallery.length > 0 && (
+    <section class="section section--mist" id="gallery" aria-labelledby="gal-title" style="padding-top:clamp(3rem,2rem + 3vw,5rem)">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:2rem">
+          <h2 id="gal-title" class="h3">{d.project.gallery} <span class="muted" style="font-size:.7em">· {p.images.length}</span></h2>
+        </div>
+        <div class="gallery" data-gallery>
+          <a href={imgUrl(p.cover, 1920)} data-lb class="sr-only" tabindex="-1" aria-hidden="true"><img alt="" src={imgUrl(p.cover, 640)} /></a>
+          {gallery.map((im, i) => {
+            return (
+              <a href={imgUrl(im, 1920)} data-lb>
+                <Img src={im} alt={`${p.title} — ${lang === 'uk' ? 'фото' : 'photo'} ${i + 2}`} sizes="(min-width:1000px) 33vw, (min-width:560px) 50vw, 100vw" />
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section dark on-dark">
+    <div class="container">
+      {related.length > 0 && (
+        <>
+          <div class="section-head section-head--split">
+            <h2 class="h3">{d.project.related}</h2>
+            <a class="link-arrow" href={u(catUrl(p.category, lang))} style="justify-self:start">{p.catName} · {list(lang, p.category).length}<Icon name="arrow" class="ico" /></a>
+          </div>
+          <div class="pgrid related-grid">
+            {related.map((r, i) => <ProjectCard p={r} d={i} badge={false} sub={false} />)}
+          </div>
+        </>
+      )}
+      <div class="p-next mt-xl">
+        <a class="next-card" href={u(next.url)}>
+          <Img src={next.cover} alt="" sizes="100vw" />
+          <small>{d.project.next}</small>
+          <h2>{next.title}</h2>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

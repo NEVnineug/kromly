@@ -1,0 +1,9 @@
+---
+import PortfolioPage from '../../components/PortfolioPage.astro';
+import { CAT_ORDER, list, type CatKey } from '../../lib/projects';
+export function getStaticPaths() {
+  return CAT_ORDER.filter((c) => list('uk', c).length).map((c) => ({ params: { cat: c } }));
+}
+const cat = Astro.params.cat as CatKey;
+---
+<PortfolioPage lang="uk" cat={cat} />

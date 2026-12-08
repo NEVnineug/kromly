@@ -1,0 +1,15 @@
+---
+import { u } from '../lib/url';
+interface Props { items: { label: string; href?: string }[] }
+const { items } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.href ? { item: new URL(u(it.href), Astro.site).href } : {}) })),
+};
+---
+<nav aria-label="Breadcrumbs">
+  <ol class="crumbs" role="list">
+    {items.map((it) => <li>{it.href ? <a href={u(it.href)}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</li>)}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

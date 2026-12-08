@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+import Messengers from './Messengers.astro';
+import { type Lang } from '../data/site';
+import { t } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<div class="modal" id="lead-modal" data-modal hidden>
+  <div class="modal__bg" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="lead-modal-title">
+    <button class="modal__close" type="button" aria-label={d.nav.close} data-modal-close><Icon name="close" class="" /></button>
+    <h2 id="lead-modal-title" data-modal-title>{d.modal.title}</h2>
+    <p class="lead">{d.modal.lead}</p>
+    <LeadForm lang={lang} source="modal" id="mf" message />
+    <div class="modal__or">
+      <span>{d.modal.or}</span>
+      <Messengers />
+    </div>
+  </div>
+</div>

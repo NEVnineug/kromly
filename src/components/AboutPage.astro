@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import Crumbs from './Crumbs.astro';
+import ProjectCard from './ProjectCard.astro';
+import Process from './sections/Process.astro';
+import Faq from './sections/Faq.astro';
+import { site, type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { featured } from '../lib/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const uk = lang === 'uk';
+const c = uk ? {
+  title: 'Про компанію «Кромлі» — меблева компанія з 2012 року | Кромлі',
+  desc: '«Кромлі» — українська меблева компанія, заснована у 2012 році. Фахівці з досвідом від 5 до 15 років, сучасне обладнання, власна камера для фарбування, гарантія 2 роки.',
+  kicker: 'Про нас',
+  h1: 'Втілюємо рішення, які для інших здаються нереальними',
+  lead: '«Кромлі» — українська меблева компанія, заснована у 2012 році. Ми постійно розвиваємося, експериментуємо, виготовляємо оригінальні меблі та створюємо щось нове. Це наше кредо, завдяки якому компанія займає провідні позиції та розширює клієнтську базу.',
+  facts: [
+    { v: '2012', l: 'рік заснування' },
+    { v: '5+ років', l: 'мінімальний стаж наших фахівців' },
+    { v: '10–15 років', l: 'досвіду в частини команди' },
+    { v: '2 роки', l: 'гарантії на меблі' },
+  ],
+  storyKicker: 'Команда та виробництво',
+  storyTitle: 'Професіонали, які стежать за тенденціями ринку',
+  story: [
+    'Сьогодні в компанії працюють фахівці, мінімальний стаж яких становить 5 років, а в деяких досягає 10–15 років. До нас періодично приходять нові співробітники, які надалі залишаються з нами — так компанія розвивається та розширює горизонти.',
+    'Усі в «Кромлі» націлені на найкращий результат: щоб клієнтів усе влаштовувало і вони рекомендували нас друзям, партнерам по бізнесу та знайомим.',
+    'Ми співпрацюємо з багатьма виробниками фурнітури, ДСП та інших матеріалів — тканини, натуральної шкіри, дерева. «Кромлі» тісно співпрацює зі студіями дизайну та відомими дизайнерами й втілює в життя їхні ідеї.',
+    'У нашому розпорядженні — сучасне обладнання та власна камера для фарбування. Ми виготовляємо продукцію не лише для замовників з України, а й за кордон.',
+  ],
+  advKicker: 'Наші переваги',
+  advTitle: 'Що ви отримуєте, працюючи з нами',
+  adv: [
+    { i: 'shield', t: 'Контроль якості', d: 'Якість перевіряється на кожному етапі. Меблі виготовляються з міцних, довговічних матеріалів, стійких до негативних зовнішніх факторів.' },
+    { i: 'factory', t: 'Нестандартні завдання', d: 'Навіть якщо виникають труднощі, все успішно вирішується. Якщо щось потрібно переробити через брак інформації — доводимо справу до кінця.' },
+    { i: 'clock', t: 'Дотримання термінів', d: 'Ми не підводимо клієнтів і відповідально ставимося до своїх обов’язків — від цього залежить наша репутація.' },
+    { i: 'users', t: 'Клієнтоорієнтованість', d: 'Визначаємо реальні потреби замовників і виготовляємо меблі для квартир, офісів, медичних клінік, HoReCa.' },
+    { i: 'truck', t: 'Транспортування та монтаж', d: 'Надаємо комплексні послуги, тож ви позбавлені всіх клопотів — від доставки до збирання на місці.' },
+  ],
+  ctaTitle: 'Розкажіть про ваш проєкт',
+  ctaText: 'Телефонуйте — ми ознайомимося з вашими побажаннями та зробимо все, що вам потрібно. У нас великий досвід, гарні знання та сучасне обладнання.',
+  worksTitle: 'Наші роботи',
+} : {
+  title: 'About Kromly — furniture company since 2012 | Kromly',
+  desc: 'Kromly is a Ukrainian furniture company founded in 2012. Specialists with 5 to 15 years of experience, modern equipment, own painting chamber, 2-year warranty.',
+  kicker: 'About us',
+  h1: 'We implement solutions that seem unreal to others',
+  lead: 'Kromly is a Ukrainian furniture company founded in 2012. We are constantly developing, experimenting, making original furniture and creating something new. This is our credo, thanks to which the company occupies a leading position and expands its client base.',
+  facts: [
+    { v: '2012', l: 'founded' },
+    { v: '5+ years', l: 'minimum experience of our specialists' },
+    { v: '10–15 years', l: 'experience of part of the team' },
+    { v: '2 years', l: 'furniture warranty' },
+  ],
+  storyKicker: 'Team & production',
+  storyTitle: 'Professionals who follow market trends',
+  story: [
+    'Today the company employs specialists whose minimum work experience is 5 years, and some have 10–15 years. New employees periodically join us and stay — this is how the company develops and expands its horizons.',
+    'Everyone at Kromly is focused on the best result: that clients are satisfied and recommend us to friends, business partners and acquaintances.',
+    'We cooperate with many manufacturers of fittings, chipboard and other materials — fabric, genuine leather, wood. Kromly closely cooperates with design studios and well-known designers and brings their ideas to life.',
+    'We have modern equipment and our own painting chamber at our disposal. We manufacture products not only for customers from Ukraine, but also abroad.',
+  ],
+  advKicker: 'Our advantages',
+  advTitle: 'What you get working with us',
+  adv: [
+    { i: 'shield', t: 'Quality control', d: 'Quality is checked at every stage. Furniture is made from strong, durable materials resistant to negative external factors.' },
+    { i: 'factory', t: 'Non-standard tasks', d: 'Even if difficulties arise, everything is solved successfully. If something needs to be redone due to a lack of information, we see it through.' },
+    { i: 'clock', t: 'Meeting deadlines', d: 'We don’t let clients down and take responsibility for our duties — our reputation depends on it.' },
+    { i: 'users', t: 'Customer focus', d: 'We identify the real needs of clients and make furniture for apartments, offices, medical clinics and HoReCa.' },
+    { i: 'truck', t: 'Transportation & installation', d: 'We provide comprehensive services, so you are free of all hassle — from delivery to on-site assembly.' },
+  ],
+  ctaTitle: 'Tell us about your project',
+  ctaText: 'Call us — we will learn about your wishes and do everything you need. We have extensive experience, good knowledge and modern equipment.',
+  worksTitle: 'Our work',
+};
+const works = featured(lang).slice(0, 3);
+---
+<Base lang={lang} title={c.title} description={c.desc} current="about" alt={ROUTES.about[uk ? 'en' : 'uk']} image="local:about-1">
+  <section class="page-hero">
+    <div class="container">
+      <Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.nav.about }]} />
+      <div class="section-head section-head--split" style="margin-bottom:0">
+        <div class="stack" style="--stack:1.1rem">
+          <span class="kicker">{c.kicker}</span>
+          <h1>{c.h1}</h1>
+        </div>
+        <p class="lead">{c.lead}</p>
+      </div>
+      <dl class="hero__facts about-facts">
+        {c.facts.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col" style="align-items:start">
+      <div class="about-photos" data-reveal>
+        <div class="a1"><Img src="local:about-1" alt={uk ? 'Кухня з рожевими фасадами — робота Кромлі' : 'Kitchen with pink fronts — Kromly work'} sizes="(min-width:1000px) 30vw, 60vw" /></div>
+        <div class="a2"><Img src="local:about-2" alt={uk ? 'Кухня з висувними шухлядами — робота Кромлі' : 'Kitchen with drawers — Kromly work'} sizes="(min-width:1000px) 22vw, 40vw" /></div>
+        <div class="a3"><Img src="local:about-3" alt={uk ? 'Деталь фасадів без ручок — робота Кромлі' : 'Handleless fronts detail — Kromly work'} sizes="(min-width:1000px) 22vw, 40vw" /></div>
+      </div>
+      <div data-reveal>
+        <span class="kicker">{c.storyKicker}</span>
+        <h2 style="margin-top:1.1rem">{c.storyTitle}</h2>
+        <div class="prose" style="margin-top:1.75rem">{c.story.map((p) => <p>{p}</p>)}</div>
+        <div style="margin-top:2rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn btn--lg" type="button" data-open-lead="about">{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></button>
+          <a class="btn btn--lg btn--ghost" href={u(ROUTES.portfolio[lang])}>{d.cta.projects}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="kicker">{c.advKicker}</span>
+        <h2>{c.advTitle}</h2>
+      </div>
+      <ul class="adv" role="list">
+        {c.adv.map((a, i) => (
+          <li data-reveal style={`--d:${i % 3}`}>
+            <span class="adv__ico"><Icon name={a.i} class="" /></span>
+            <h3>{a.t}</h3>
+            <p>{a.d}</p>
+          </li>
+        ))}
+        <li class="adv__cta" data-reveal style="--d:2">
+          <h3>{c.ctaTitle}</h3>
+          <p>{c.ctaText}</p>
+          <a class="btn btn--light" href={`tel:${site.phone}`} data-track="phone"><Icon name="phone" class="ico" />{site.phoneHuman}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <h2 data-reveal>{c.worksTitle}</h2>
+        <a class="link-arrow" href={u(ROUTES.portfolio[lang])} style="justify-self:start" data-reveal>{d.cta.allProjects}<Icon name="arrow" class="ico" /></a>
+      </div>
+      <div class="pgrid">{works.map((p, i) => <ProjectCard p={p} d={i} />)}</div>
+    </div>
+  </section>
+
+  <Process lang={lang} />
+  <Faq lang={lang} />
+</Base>
+
+<style is:global>
+  .about-facts { color: var(--ink); border-top-color: var(--line); margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .about-facts dt { color: var(--muted); }
+  .about-facts > div + div { border-left-color: var(--line) !important; }
+  .about-photos { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+  .about-photos > div { border-radius: var(--r-lg); overflow: hidden; }
+  .about-photos img { width: 100%; height: 100%; object-fit: cover; }
+  .about-photos .a1 { grid-row: span 2; aspect-ratio: 3 / 4.2; }
+  .about-photos .a2, .about-photos .a3 { aspect-ratio: 1; }
+  .adv { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .adv { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .adv { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
+  .adv li { background: #fff; border-radius: var(--r-lg); padding: 1.75rem; border: 1px solid var(--line); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+  .adv li:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .adv__ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--brand-50); color: var(--brand); margin-bottom: 1.5rem; }
+  .adv__ico svg { width: 26px; height: 26px; }
+  .adv h3 { font-family: var(--font-body); font-size: 1.1875rem; font-weight: 500; letter-spacing: 0; }
+  .adv p { margin-top: .6rem; color: var(--muted); font-size: var(--fs-sm); }
+  .adv .adv__cta { background: var(--brand); color: #fff; border-color: var(--brand); display: flex; flex-direction: column; }
+  .adv .adv__cta p { color: rgba(255,255,255,.82); margin-bottom: 1.5rem; }
+  .adv .adv__cta .btn { margin-top: auto; align-self: flex-start; }
+</style>

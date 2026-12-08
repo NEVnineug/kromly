@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import ContactBlock from './sections/ContactBlock.astro';
+import Faq from './sections/Faq.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const uk = lang === 'uk';
+---
+<Base lang={lang} title={uk ? 'Контакти — меблі на замовлення в Києві | Кромлі' : 'Contacts — custom furniture in Kyiv | Kromly'} description={uk ? 'Контакти компанії «Кромлі»: ☎ +38 098 469 8010, kromly@ukr.net, м. Київ, вул. Академіка Бутлерова, 3а. Пн–Пт 9:00–18:00. Telegram, Viber, WhatsApp.' : 'Kromly contacts: +38 098 469 8010, kromly@ukr.net, Kyiv, Akademika Butlerova St, 3a. Mon–Fri 9:00–18:00.'} current="contacts" alt={ROUTES.contacts[uk ? 'en' : 'uk']} footerCta={false}>
+  <div class="container" style="padding-top:2rem"><Crumbs items={[{ label: d.nav.home, href: ROUTES.home[lang] }, { label: d.nav.contacts }]} /></div>
+  <ContactBlock lang={lang} heading="h1" withForm id="kontakty" />
+  <Faq lang={lang} bg="section--mist" />
+</Base>

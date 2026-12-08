@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import ProjectCard from './ProjectCard.astro';
+import Crumbs from './Crumbs.astro';
+import Quiz from './Quiz.astro';
+import { type Lang } from '../data/site';
+import { t, ROUTES } from '../i18n';
+import { u } from '../lib/url';
+import { CATS, CAT_ORDER, catUrl, list, projects, type CatKey } from '../lib/projects';
+import seo from '../data/seo.json';
+
+interface Props { lang: Lang; cat?: CatKey }
+const { lang, cat } = Astro.props;
+const d = t(lang);
+const items = list(lang, cat);
+const all = list(lang);
+const cats = CAT_ORDER.map((c) => ({ c, label: CATS[c][lang], href: catUrl(c, lang), n: list(lang, c).length })).filter((x) => x.n);
+const cc = cat ? d.cats[cat] : null;
+const seoHtml = (seo as any)[lang][cat ?? 'portfolio'] as string;
+const title = cc ? cc.title : lang === 'uk' ? 'Портфоліо — меблі за індивідуальними проєктами | Кромлі' : 'Portfolio — furniture to individual projects | Kromly';
+const description = cc ? cc.desc : lang === 'uk'
+  ? `Портфоліо компанії «Кромлі»: ${projects.length} реалізованих проєктів меблів на замовлення для квартир, медичних клінік, офісів і HoReCa. Дивіться фото та специфікації.`
+  : 'Kromly portfolio: completed custom furniture projects for apartments, medical clinics, offices and HoReCa. See photos and specifications.';
+const other = lang === 'uk' ? 'en' : 'uk';
+const alt = cat && list(other, cat).length ? catUrl(cat, other) : ROUTES.portfolio[other];
+const crumbs = [
+  { label: d.nav.home, href: ROUTES.home[lang] },
+  ...(cat ? [{ label: d.nav.portfolio, href: ROUTES.portfolio[lang] }, { label: CATS[cat][lang] }] : [{ label: d.nav.portfolio }]),
+];
+const ctaImg = items[1]?.cover ?? items[0].cover;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: cc ? cc.h1 : d.portfolio.title,
+  hasPart: items.map((p) => ({ '@type': 'CreativeWork', name: p.title, url: new URL(u(p.url), Astro.site).href })),
+};
+---
+<Base lang={lang} title={title} description={description} current="portfolio" alt={alt} image={items[0].cover} footerCta={false} jsonld={[ld]}>
+  <section class="page-hero">
+    <div class="container">
+      <Crumbs items={crumbs} />
+      <div class="section-head section-head--split" style="margin-bottom:0">
+        <div class="stack" style="--stack:1.1rem">
+          <span class="kicker">{cat ? d.nav.portfolio : d.featured.kicker}</span>
+          <h1>{cc ? cc.h1 : d.portfolio.title}</h1>
+        </div>
+        <div class="stack" style="--stack:1.5rem">
+          <p class="lead">{cc ? cc.lead : d.portfolio.lead}</p>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a class="btn" href="#quiz" data-quiz-preset={cc ? String(cc.preset) : undefined}>{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:clamp(2rem,1.5rem + 2vw,3.5rem)">
+    <div class="container">
+      {cat ? (
+        <nav class="filters" aria-label={d.nav.portfolio}>
+          <a class="chip" href={u(ROUTES.portfolio[lang])}>{d.portfolio.all} <span class="n">{all.length}</span></a>
+          {cats.map((x) => <a class="chip" href={u(x.href)} aria-current={x.c === cat ? 'page' : undefined}>{x.label} <span class="n">{x.n}</span></a>)}
+        </nav>
+      ) : (
+        <div class="filters" role="group" aria-label={d.nav.portfolio} data-filter-group="#pgrid">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">{d.portfolio.all} <span class="n">{all.length}</span></button>
+          {cats.map((x) => <button class="chip" type="button" data-filter={x.c} aria-pressed="false">{x.label} <span class="n">{x.n}</span></button>)}
+        </div>
+      )}
+      <div class="pgrid" id="pgrid">
+        {items.map((p, i) => <ProjectCard p={p} d={i % 3} badge={!cat} h="h2" />)}
+      </div>
+
+      <div class="cta-strip mt-xl" data-reveal>
+        <Img src={ctaImg} alt="" sizes="100vw" />
+        <h2>{lang === 'uk' ? 'Сподобався стиль? Зробимо для вас' : 'Like the style? We’ll make it for you'}</h2>
+        <p>{lang === 'uk' ? 'Розкажіть про ваше приміщення — запропонуємо рішення та розрахуємо вартість меблів за індивідуальним проєктом.' : 'Tell us about your space — we will offer a solution and calculate the cost of custom furniture.'}</p>
+        <div class="actions">
+          <a class="btn btn--lg btn--light" href="#quiz" data-quiz-preset={cc ? String(cc.preset) : undefined}>{d.cta.calc}<Icon name="arrow" class="ico ico--arrow" /></a>
+          <button class="btn btn--lg btn--outline-light" type="button" data-open-lead="portfolio-strip">{lang === 'uk' ? 'Замовити дзвінок' : 'Request a call'}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="container two-col">
+      <div>
+        <span class="kicker">{d.portfolio.whatWeMake}</span>
+        {cc ? (
+          <ul class="tags" role="list" style="margin-top:1.5rem">{cc.make.map((m) => <li>{m}</li>)}</ul>
+        ) : (
+          <ul class="tags" role="list" style="margin-top:1.5rem">{cats.map((x) => <li><a href={u(x.href)}>{x.label}</a></li>)}</ul>
+        )}
+      </div>
+      <div class="seo-more" data-more style="margin-top:0">
+        <div class="seo-more__body prose" set:html={seoHtml} />
+        <button class="link-arrow seo-more__toggle" type="button" aria-expanded="false" data-more-toggle data-l-more={d.cta.more} data-l-less={d.cta.less}><span>{d.cta.more}</span><Icon name="chevron" class="ico" /></button>
+      </div>
+    </div>
+  </section>
+
+  <Quiz lang={lang} />
+</Base>

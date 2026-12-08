@@ -1,0 +1,108 @@
+---
+import '@fontsource/roboto/cyrillic-400.css';
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/cyrillic-500.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/cyrillic-700.css';
+import '@fontsource/roboto/latin-700.css';
+import '@fontsource/unbounded/cyrillic-500.css';
+import '@fontsource/unbounded/latin-500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadModal from '../components/LeadModal.astro';
+import ContactWidgets from '../components/ContactWidgets.astro';
+import { site, type Lang } from '../data/site';
+import { t } from '../i18n';
+import { u, abs } from '../lib/url';
+import { imgUrl } from '../lib/images';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  current?: string;
+  alt?: string;            // URL of the same page in the other language
+  overlayHeader?: boolean; // header over hero (home)
+  image?: string;          // image key for og:image
+  footerCta?: boolean;
+  noindex?: boolean;
+  jsonld?: object[];
+}
+const { lang, title, description, current, alt, overlayHeader = false, image, footerCta = true, noindex = false, jsonld = [] } = Astro.props;
+const d = t(lang);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = image ? new URL(imgUrl(image, 1280), Astro.site).href : new URL(u('/video/hero-poster.webp'), Astro.site).href;
+const altAbs = alt ? abs(alt, Astro.site) : null;
+const ukHref = noindex ? null : lang === 'uk' ? canonical : altAbs;
+const enHref = noindex ? null : lang === 'en' ? canonical : altAbs;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'FurnitureStore',
+  '@id': 'https://kromly.com.ua/#org',
+  name: lang === 'uk' ? 'Кромлі (Kromly)' : 'Kromly',
+  alternateName: ['Kromly', 'Кромлі'],
+  url: new URL(u('/'), Astro.site).href,
+  logo: new URL(u('/icon-512.png'), Astro.site).href,
+  image: ogImage,
+  telephone: site.phone,
+  email: site.email,
+  foundingDate: String(site.founded),
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: lang === 'uk' ? 'вул. Академіка Бутлерова, 3а' : 'Akademika Butlerova St, 3a',
+    addressLocality: lang === 'uk' ? 'Київ' : 'Kyiv',
+    addressCountry: 'UA',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' }],
+  sameAs: [site.social.instagram, site.social.facebook, site.social.tiktok],
+};
+const i18nJs = { lb: d.lightbox, form: { sending: d.form.sending }, quiz: { step: d.quiz.step } };
+---
+<!doctype html>
+<html lang={lang === 'uk' ? 'uk' : 'en'} class:list={[overlayHeader && 'has-overlay-header']}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {!noindex && <link rel="canonical" href={canonical} />}
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+  {ukHref && <link rel="alternate" hreflang="uk" href={ukHref} />}
+  {enHref && <link rel="alternate" hreflang="en" href={enHref} />}
+  {ukHref && <link rel="alternate" hreflang="x-default" href={ukHref} />}
+  <meta name="theme-color" content="#131313" />
+  <meta name="google-site-verification" content="1S37XGe3mQquIcv0dcZIyiXnKtZmbY1sIHW8YJjxOAY" />
+  <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={u('/favicon-32.png')} sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+  <link rel="manifest" href={u('/site.webmanifest')} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kromly" />
+  <meta property="og:locale" content={d.locale} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <slot name="head" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json" set:html={JSON.stringify([org, ...jsonld])} />
+</head>
+<body data-i18n={JSON.stringify(i18nJs)} data-lang={lang} data-lead={JSON.stringify(site.lead)} data-analytics={JSON.stringify(site.analytics)}>
+  <a class="skip" href="#main">{d.skip}</a>
+  <Header lang={lang} current={current} alt={alt} overlay={overlayHeader} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer lang={lang} cta={footerCta} />
+  <LeadModal lang={lang} />
+  <ContactWidgets lang={lang} />
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</body>
+</html>
