@@ -80,4 +80,4 @@ lead: { mode: 'json', endpoint: 'https://your-endpoint', ... }
 
 Підійде будь-який статичний хостинг (Netlify, Cloudflare Pages, Vercel, GitHub Pages, звичайний nginx): достатньо
 викласти вміст `dist/`. Для GitHub Pages є workflow `.github/workflows/pages.yml`
-(запускається з гілки `main` або вручну).
+(запускається з гілки `main`, з гілки розробки або вручну).
